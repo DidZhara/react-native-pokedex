@@ -15,8 +15,8 @@ const PokemonContext = createContext<PokemonContextState | undefined>(
 export const PokemonProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [pokemonList, setPokemonList] = useState<PokemonDetail[]>([]); // Changed to PokemonDetail[]
-  const [filteredPokemonList, setFilteredPokemonList] = useState<PokemonDetail[]>([]); // Changed to PokemonDetail[]
+  const [pokemonList, setPokemonList] = useState<PokemonDetail[]>([]);
+  const [filteredPokemonList, setFilteredPokemonList] = useState<PokemonDetail[]>([]);
   const [selectedPokemon, setSelectedPokemon] = useState<PokemonDetail | null>(
     null,
   );

@@ -106,7 +106,7 @@ export interface PokemonDetail {
         front_shiny_female: string | null;
       };
     };
-    versions: any; // Simplified for now, can be detailed if needed
+    versions: any;
   };
   cries: {
     latest: string;
@@ -157,8 +157,8 @@ export interface PokemonDetail {
 }
 
 export interface PokemonContextState {
-  pokemonList: PokemonDetail[]; // Changed to PokemonDetail[]
-  filteredPokemonList: PokemonDetail[]; // Changed to PokemonDetail[]
+  pokemonList: PokemonDetail[];
+  filteredPokemonList: PokemonDetail[];
   selectedPokemon: PokemonDetail | null;
   loading: boolean;
   error: string | null;
