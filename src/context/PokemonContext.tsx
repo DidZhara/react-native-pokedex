@@ -5,7 +5,20 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { PokemonDetail, PokemonContextState } from '../types';
+import { PokemonDetail } from '../types';
+
+export interface PokemonContextState {
+  pokemonList: PokemonDetail[];
+  filteredPokemonList: PokemonDetail[];
+  selectedPokemon: PokemonDetail | null;
+  loading: boolean;
+  error: string | null;
+  getPokemonList: () => Promise<void>;
+  getPokemonDetail: (idOrName: string) => Promise<void>;
+  searchPokemon: (query: string) => void;
+  resetSelectedPokemon: () => void;
+}
+
 import { fetchPokemonList, fetchPokemonDetail } from '../services/pokeapi';
 
 const PokemonContext = createContext<PokemonContextState | undefined>(
@@ -20,6 +33,11 @@ export const PokemonProvider: React.FC<{ children: React.ReactNode }> = ({
   const [selectedPokemon, setSelectedPokemon] = useState<PokemonDetail | null>(
     null,
   );
+
+  const resetSelectedPokemon = useCallback(() => {
+    setSelectedPokemon(null);
+  }, []);
+
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,9 +49,13 @@ export const PokemonProvider: React.FC<{ children: React.ReactNode }> = ({
       const detailedPokemonPromises = listData.results.map(pokemon =>
         fetchPokemonDetail(pokemon.name),
       );
-      const detailedPokemonList = await Promise.all(detailedPokemonPromises);
-      setPokemonList(detailedPokemonList);
-      setFilteredPokemonList(detailedPokemonList);
+      const results = await Promise.allSettled(detailedPokemonPromises);
+      const fulfilledPokemon = results
+        .filter(result => result.status === 'fulfilled')
+        .map(result => (result as PromiseFulfilledResult<PokemonDetail>).value);
+
+      setPokemonList(fulfilledPokemon);
+      setFilteredPokemonList(fulfilledPokemon);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch Pokemon list.');
     } finally {
@@ -82,6 +104,7 @@ export const PokemonProvider: React.FC<{ children: React.ReactNode }> = ({
       getPokemonList,
       getPokemonDetail,
       searchPokemon,
+      resetSelectedPokemon,
     }),
     [
       pokemonList,
@@ -92,6 +115,7 @@ export const PokemonProvider: React.FC<{ children: React.ReactNode }> = ({
       getPokemonList,
       getPokemonDetail,
       searchPokemon,
+      resetSelectedPokemon,
     ],
   );
 
