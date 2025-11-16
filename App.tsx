@@ -5,15 +5,26 @@
  * @format
  */
 
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar, useColorScheme, ActivityIndicator, View, StyleSheet } from 'react-native';
 import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
 import AppNavigator from './src/navigation/AppNavigator';
 import { PokemonProvider } from './src/context/PokemonContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import React from 'react';
 
-function App() {
+function AppContent() {
+  const { loading } = useAuth();
   const isDarkMode = useColorScheme() === 'dark';
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaProvider>
@@ -24,5 +35,21 @@ function App() {
     </SafeAreaProvider>
   );
 }
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
 
 export default App;

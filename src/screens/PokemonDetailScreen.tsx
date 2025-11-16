@@ -6,19 +6,26 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { PokemonDetailScreenProps } from '../navigation/types';
 import { usePokemon } from '../context/PokemonContext';
 import { PokemonTypeColors } from '../styles/pokemonTypeColors';
 
 const PokemonDetailScreen: React.FC = () => {
   const route = useRoute<PokemonDetailScreenProps['route']>();
+  const navigation = useNavigation();
   const { pokemonName } = route.params;
-  const { selectedPokemon, loading, error, getPokemonDetail } = usePokemon();
+  const { selectedPokemon, loading, error, getPokemonDetail, resetSelectedPokemon } = usePokemon();
 
   useEffect(() => {
     getPokemonDetail(pokemonName);
-  }, [getPokemonDetail, pokemonName]);
+
+    const unsubscribe = navigation.addListener('blur', () => {
+      resetSelectedPokemon();
+    });
+
+    return unsubscribe;
+  }, [getPokemonDetail, pokemonName, navigation, resetSelectedPokemon]);
 
   const pokemonId = selectedPokemon?.id;
   const primaryType = selectedPokemon?.types[0]?.type.name || 'normal';
